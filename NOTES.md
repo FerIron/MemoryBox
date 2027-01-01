@@ -66,3 +66,34 @@ Base: `index-with-saving.html` (has Cloudinary, templates, iPad saving). Keep th
 - Share screen (stage 7): plain messages for sending, slow, failed and no internet; "saved for the hosts" only appears once storage confirms it; Try again button, and it retries by itself when the internet returns. Raw link removed. Late uploads from a previous guest are ignored. Share screen waits at least 60s before resetting.
 - Owner's choice: QR centred; "Send it to us" (was Save to Photos, old label upgraded automatically) is the main button, Done is secondary. It still opens the iPad share sheet; every kept item is already saved on the iPad without it.
 - Loading and camera error (stage 8): permission hint and Back after 3s, gives up after 30s. Guests see one line ("ask the Memory Box team"); the likely fix and a reload button sit below for the team. Video problems offer "Take a picture instead" when both modes are on. `camRun` cancels a camera that answers after the guest has left. A missing chosen camera falls back to the default. If the camera is lost while filming, the clip so far goes to review.
+
+## Voice messages and printing (31 Dec 2026)
+Both only in `index-with-saving.html`; not committed or published. Tested on PC with a simulated camera, microphone and upload, not on an iPad or a real printer.
+- Voice (stage 9): third print on the choose screen, then one "voice card" (`.voice-card`) through ready, recording, review and share, with the guest's voice drawn on it. Microphone only, never the camera; it is released before review so the iPad plays back at full volume. Files are `.m4a` in Safari. A lost microphone keeps what was recorded.
+- `allow` still only means photo/video (`photo`, `video`, `both`, `none`) because the live page shares these settings; voice is `voiceOn`. Saved setups start with voice off, a new iPad with all three on. Use `kinds()`, not `allow`. Maximum length: `voiceMax` (60 s).
+- Review and share no longer reset while a voice message or video is playing. Video review had no play button (`controls=""` counts as off in this runtime); fixed. `!important` in inline styles is dropped too: put it in the stylesheet.
+- Printing: Canon Selphy, 100 x 148 mm postcards. `printOn` (Printing tab, off by default) adds "Print it" for pictures. It opens the iPad's print window; a web page can't print silently. `makeSheet` draws the whole picture with a white edge, never cropped; names go underneath only when the frame is off. Test picture: Printing tab, or `design/selphy-test-picture.jpg`.
+- To check on the iPad: playback volume, voice file opening on a phone, and that one postcard comes out borderless.
+- Photo strip: `photoStyle` (`single` or `strip`, Printing tab; single by default). Four pictures in a row, one strip on screen and by QR, two matching strips per postcard to cut apart. Guests choose the look (plain, flowers, lights: the welcome scenes drawn by `decoArt`) and the bottom (logo or the couple's initials); both go back to plain and logo for the next guest. `initials()` reads the welcome names line and needs two names; otherwise that choice is hidden. Photo frames and frame shape don't apply to strips.
+- Keeping a strip saves it (mode `strip`) plus its four full pictures without decoration, for the hosts.
+- The Selphy printed a hand-made strip from this PC without reported errors (about 70 s); the booth's own Print button is still untested on the iPad.
+
+## Settings screens (stage 10, 31 Dec 2026)
+In `index-with-saving.html` only; not committed or published. Tested on PC, not on an iPad. Polished with the unslop plugin; brand, fonts and setting keys are unchanged.
+- Tabs: Templates, Names and words (`event`), Background (`back`), Photo frame, Camera (`capture`), Sharing, Printing (`printing`), Saved items, This iPad (`kiosk`). All guest wording and button names are in Names and words.
+- Layout classes: `.set` with `.set-title` for a section, `.rows` / `.row` for a setting with its control on the right, `.pair` and `.trio` for fields. `.toggle` inside `.rows` draws a switch.
+- Hidden corners are picked on a small iPad drawing (`.ipad`). Hold times show seconds but are still stored in ms.
+- Picture, border and crop controls only show once there is a picture or border.
+- Next: stage 11, performance, accessibility and the final iPad check.
+
+## Guest checklist from the owner (31 Dec 2026)
+Replaces the strip flow and the last screen described above.
+- Pictures: guests pick a layout first (`LAYOUTS`: card of 4, strip of 4, strip of 3), then the look (plain, flowers, lights) and the bottom (logo, initials, plain). `photoStyle` is now `strip` by default ("Card or strip"); "One picture" still exists in Printing. A card prints alone, turned to fill one upright postcard; strips print in pairs.
+- "Send it to us" no longer opens the iPad share sheet. Every kept item is still saved on the iPad first; sending marks it `sent: true`. The export ZIP has two folders, `Album` and `Not sent by guest`. After sending, the main button becomes Homepage (was Done).
+- Video has no QR code and is never uploaded. Voice messages keep theirs.
+
+## Performance and accessibility (stage 11, 31 Dec 2026)
+- Measured on PC: nothing runs while the booth waits, memory stays level over 8 guests in a row, camera and temporary files are released. Nothing loads from outside except the chosen upload service.
+- Fixed: 10 failed requests at every start (use `sc-camel-src`, not `src`, for bound images), two viewport tags, page name and language. A script error no longer shows guests a red box; it only shows over the settings. Settings say so when the iPad is out of space.
+- Screen readers: every screen has a heading and takes focus there. Text contrast and 44px touch targets checked on every screen, look and colour preset.
+- To check on a real iPad: camera and mirror, voice playback volume, a real Cloudinary upload and QR scan, AirPrint to the Selphy (card and strip, borderless), export to Files, a full evening on power, VoiceOver once through.
