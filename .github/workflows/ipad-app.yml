@@ -41,7 +41,10 @@ jobs:
           # simctl has no camera switch, so the camera answer is copied from the microphone one
           TCC="$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Library/TCC/TCC.db"
           sqlite3 "$TCC" "create temp table t as select * from access where service='kTCCServiceMicrophone' and client='$ID'; update t set service='kTCCServiceCamera'; insert or replace into access select * from t;" || true
-          echo "::notice title=allowed::$(sqlite3 "$TCC" "select service,auth_value from access where client='$ID'" | tr '\n' ' ')"
+          # full Photos access is the newer kind of answer, read when the iPad starts
+          sqlite3 "$TCC" "update access set auth_value=2, auth_version=2 where service='kTCCServicePhotos' and client='$ID';" || true
+          xcrun simctl shutdown "$DEV"; xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b > /dev/null
+          echo "::notice title=allowed::$(sqlite3 "$TCC" "select service,auth_value,auth_version from access where client='$ID'" | tr '\n' ' ')"
           xcrun simctl launch "$DEV" "$ID"
           sleep 25
           xcrun simctl io "$DEV" screenshot --type=jpeg "$RUNNER_TEMP/shot.jpg"
