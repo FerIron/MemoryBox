@@ -13,5 +13,9 @@ The same booth as `index-with-saving.html`, wrapped in a small iPad app (iPadOS 
 - `Resources/booth.html` is the booth page. `Resources/bridge.js` links the page to the app as `window.boothApp`. In Safari that is missing and the page works as before.
 
 ## Putting it on an iPad
+- The first time it opens, the iPad asks about the camera, microphone and Photos. Tap Allow, and for Photos choose Allow Full Access.
 - To try it: copy `MemoryBox.swiftpm` to the iPad, open it in Apple's free Swift Playgrounds app and tap Run.
 - To install it like a normal app: an Apple Developer account (paid, yearly), then upload from Swift Playgrounds or Xcode and install with TestFlight.
+
+## Test build
+Each push to `ipad-app` builds the app on GitHub and tries saving and sending on a simulated iPad (`.github/workflows/ipad-app.yml`, `selftest.js`). It publishes nothing.

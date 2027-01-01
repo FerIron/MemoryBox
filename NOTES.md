@@ -103,5 +103,5 @@ Replaces the strip flow and the last screen described above.
 - It is a thin native shell around the same page, not a rewrite. `booth.html` is a copy of `index-with-saving.html` plus `APP` branches, so a fix to the Safari page has to be made in both.
 - Files are the record: no database in the app. Whether an item was sent is the folder it sits in, and its type and time are in its name. The booth never deletes anything; that is done in Files.
 - Settings are also kept in a file, because an iPad can clear a page's storage when space is short.
-- Tested on PC with a stand-in for the iPad side: card, strip, video, voice, printing, full iPad, send button off, settings recovery. The Swift code has never been compiled: there is no Mac here. First step is a build, then camera, Files, Photos and the Selphy on a real iPad.
+- Tested on PC with a stand-in for the iPad side: card, strip, video, voice, printing, full iPad, send button off, settings recovery. GitHub builds the app on every push to `ipad-app` and runs `ipad-app/selftest.js` in it on a simulated iPad: saving, sending, a 4 MB file and the settings copy pass. Still to check on a real iPad: camera, the Photos album, the Selphy.
 - Before an App Store or TestFlight upload: own bundle identifier, and a privacy file covering free-space and saved-preference use.
