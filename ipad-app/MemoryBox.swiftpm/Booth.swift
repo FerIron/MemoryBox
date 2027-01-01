@@ -29,12 +29,12 @@ final class Booth: NSObject, WKScriptMessageHandlerWithReply, WKUIDelegate, WKNa
         view.scrollView.bounces = false
         view.scrollView.contentInsetAdjustmentBehavior = .never
         web = view
+        view.load(URLRequest(url: start))
         Task {
             // asked once, the first time the app opens, so guests never see these questions
             _ = await AVCaptureDevice.requestAccess(for: .video)
             _ = await AVCaptureDevice.requestAccess(for: .audio)
             await PhotosAlbum.ask()
-            view.load(URLRequest(url: start))
         }
         return view
     }
