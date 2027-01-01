@@ -97,3 +97,11 @@ Replaces the strip flow and the last screen described above.
 - Fixed: 10 failed requests at every start (use `sc-camel-src`, not `src`, for bound images), two viewport tags, page name and language. A script error no longer shows guests a red box; it only shows over the settings. Settings say so when the iPad is out of space.
 - Screen readers: every screen has a heading and takes focus there. Text contrast and 44px touch targets checked on every screen, look and colour preset.
 - To check on a real iPad: camera and mirror, voice playback volume, a real Cloudinary upload and QR scan, AirPrint to the Selphy (card and strip, borderless), export to Files, a full evening on power, VoiceOver once through.
+
+## iPad app (branch `ipad-app`, 31 Dec 2026)
+- `docs/product-brief` stays the Safari version. The app lives in `ipad-app/`; see its README.
+- It is a thin native shell around the same page, not a rewrite. `booth.html` is a copy of `index-with-saving.html` plus `APP` branches, so a fix to the Safari page has to be made in both.
+- Files are the record: no database in the app. Whether an item was sent is the folder it sits in, and its type and time are in its name. The booth never deletes anything; that is done in Files.
+- Settings are also kept in a file, because an iPad can clear a page's storage when space is short.
+- Tested on PC with a stand-in for the iPad side: card, strip, video, voice, printing, full iPad, send button off, settings recovery. The Swift code has never been compiled: there is no Mac here. First step is a build, then camera, Files, Photos and the Selphy on a real iPad.
+- Before an App Store or TestFlight upload: own bundle identifier, and a privacy file covering free-space and saved-preference use.
