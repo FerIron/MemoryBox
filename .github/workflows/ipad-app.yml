@@ -14,7 +14,7 @@ jobs:
       run:
         working-directory: ipad-app/MemoryBox.swiftpm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         run: |
           xcodebuild -version
@@ -40,6 +40,26 @@ jobs:
           xcrun simctl launch "$DEV" "$ID"
           sleep 25
           xcrun simctl io "$DEV" screenshot --type=jpeg "$RUNNER_TEMP/shot.jpg"
-          sips -Z 700 -s formatOptions 45 "$RUNNER_TEMP/shot.jpg" --out "$RUNNER_TEMP/small.jpg" > /dev/null
           xcrun simctl spawn "$DEV" launchctl list | grep -q "$ID" && echo "::notice title=running::yes" || echo "::error title=running::The app closed by itself"
-          echo "::notice title=shot::$(base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n')"
+          echo "DEV=$DEV" >> "$GITHUB_ENV"; echo "ID=$ID" >> "$GITHUB_ENV"; echo "APP=$APP" >> "$GITHUB_ENV"
+      - name: Show the picture
+        run: |
+          sips -Z 640 -s formatOptions 35 "$RUNNER_TEMP/shot.jpg" --out "$RUNNER_TEMP/small.jpg" > /dev/null
+          base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n' | fold -w 3900 > parts.txt; echo >> parts.txt
+          N=10; while read -r p; do [ -n "$p" ] && echo "::notice title=shot$N::$p"; N=$((N+1)); done < parts.txt
+      - name: Save, send and add to Photos
+        run: |
+          cat ../selftest.js >> "$APP/bridge.js"
+          xcrun simctl terminate "$DEV" "$ID" || true
+          xcrun simctl install "$DEV" "$APP"; xcrun simctl privacy "$DEV" grant all "$ID" || true
+          xcrun simctl launch "$DEV" "$ID"
+          BOX=$(xcrun simctl get_app_container "$DEV" "$ID" data)
+          for i in $(seq 1 30); do sleep 3; ls "$BOX/Documents/Report/Album/"*.json > /dev/null 2>&1 && break; done; sleep 4
+          REPORT=$(cat "$BOX/Documents/Report/Album/"*.json 2>/dev/null || echo 'no report')
+          echo "::notice title=report::$REPORT"
+          FILES=$(cd "$BOX" && find Documents tmp 'Library/Application Support' -type f | tr '\n' '~')
+          MEDIA=$(find "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Media/DCIM" -type f | xargs -n1 basename | tr '\n' ' ')
+          SAME=$(perl -e 'print pack("C*", map { ($_*31+($_>>9))&255 } 0..4000000)' | cmp - "$(find "$BOX/Documents" -name '*voice_bbbb*')" && echo yes || echo no)
+          ALBUMS=$(sqlite3 "$HOME/Library/Developer/CoreSimulator/Devices/$DEV/data/Media/PhotoData/Photos.sqlite" "select ZTITLE, ZCACHEDCOUNT from ZGENERICALBUM where ZTITLE is not null" 2>&1 | tr '\n' ' ')
+          echo "::notice title=files::big file identical: $SAME ~ $FILES ~ PHOTOS $MEDIA ~ ALBUMS $ALBUMS"
+          [ "$SAME" = yes ] && [ "$REPORT" != 'no report' ]
